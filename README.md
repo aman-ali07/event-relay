@@ -96,6 +96,8 @@ mvn -B test
 
 Integration tests use `@EmbeddedKafka` (no external broker needed) and H2; Flyway owns the schema.
 
+The repository was smoke-tested with Docker Compose (`docker compose up --build`): `/actuator/health` reported `UP` for DB and Kafka, `POST /api/events` returned `201` then `200` with `Idempotent-Replayed: true` for the same key, a second event reached `PUBLISHED` and incremented `relay_events_published_total`/`relay_events_consumed_total`, and `/actuator/prometheus` exposed the counters.
+
 ## Design notes and limits
 
 - **Idempotency key scope** is global per key: the same key always returns the same event, even if the body differs. That is the common webhook-provider contract; hash the body into the key if you need content-sensitive dedupe.
