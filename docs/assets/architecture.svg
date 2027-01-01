@@ -3,66 +3,66 @@
   <desc id="desc">Client posts an event with an Idempotency-Key to the Event API. The event is stored in the events table as an outbox row. A scheduled publisher sends it to Kafka topic events.v1. A consumer records the event id in processed_events to skip duplicate deliveries. Failed publishes are retried with backoff and parked as DEAD, where they can be replayed manually.</desc>
   <defs>
     <linearGradient id="ab" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F9FBFF"/>
-      <stop offset="1" stop-color="#EEF3FF"/>
+      <stop offset="0" stop-color="#FFF9F8"/>
+      <stop offset="1" stop-color="#FBF0F3"/>
     </linearGradient>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#5B6C95"/>
+      <path d="M0 0L10 5L0 10z" fill="#7C5B72"/>
     </marker>
     <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#C77A00"/>
+      <path d="M0 0L10 5L0 10z" fill="#B85C38"/>
     </marker>
   </defs>
-  <rect x="1" y="1" width="1118" height="438" rx="26" fill="url(#ab)" stroke="#D9E3F7" stroke-width="2"/>
-  <text x="40" y="44" fill="#0B1533" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="700">How an event moves through EventRelay</text>
-  <text x="40" y="65" fill="#5B6C95" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13">Happy path on top. Failure and replay path on the bottom left. Duplicate Kafka deliveries are dropped on the bottom right.</text>
+  <rect x="1" y="1" width="1118" height="438" rx="26" fill="url(#ab)" stroke="#EAD7DE" stroke-width="2"/>
+  <text x="40" y="44" fill="#24102B" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="700">How an event moves through EventRelay</text>
+  <text x="40" y="65" fill="#7C5B72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13">Happy path on top. Failure and replay path on the bottom left. Duplicate Kafka deliveries are dropped on the bottom right.</text>
 
   <!-- Top row boxes -->
   <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
     <!-- 1 Client -->
-    <rect x="42" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="60" y="115" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">CLIENT</text>
-    <text x="60" y="138" fill="#0B1533" font-size="15" font-weight="700">POST /api/events</text>
-    <text x="60" y="158" fill="#5B6C95" font-size="12">Idempotency-Key header</text>
-    <text x="60" y="173" fill="#5B6C95" font-size="12">type + JSON payload</text>
+    <rect x="42" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="60" y="115" fill="#B15A37" font-size="11" font-weight="700" letter-spacing="0.6">CLIENT</text>
+    <text x="60" y="138" fill="#24102B" font-size="15" font-weight="700">POST /api/events</text>
+    <text x="60" y="158" fill="#7C5B72" font-size="12">Idempotency-Key header</text>
+    <text x="60" y="173" fill="#7C5B72" font-size="12">type + JSON payload</text>
 
     <!-- 2 API -->
-    <rect x="248" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="266" y="115" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">SPRING BOOT API</text>
-    <text x="266" y="138" fill="#0B1533" font-size="15" font-weight="700">EventService</text>
-    <text x="266" y="158" fill="#5B6C95" font-size="12">Validate request</text>
-    <text x="266" y="173" fill="#5B6C95" font-size="12">201 new · 200 replay</text>
+    <rect x="248" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="266" y="115" fill="#B01753" font-size="11" font-weight="700" letter-spacing="0.6">SPRING BOOT API</text>
+    <text x="266" y="138" fill="#24102B" font-size="15" font-weight="700">EventService</text>
+    <text x="266" y="158" fill="#7C5B72" font-size="12">Validate request</text>
+    <text x="266" y="173" fill="#7C5B72" font-size="12">201 new · 200 replay</text>
 
     <!-- 3 Events table -->
-    <rect x="454" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="472" y="115" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">OUTBOX TABLE</text>
-    <text x="472" y="138" fill="#0B1533" font-size="15" font-weight="700">events</text>
-    <text x="472" y="158" fill="#5B6C95" font-size="12">PENDING → PUBLISHED</text>
-    <text x="472" y="173" fill="#5B6C95" font-size="12">DEAD + last error</text>
+    <rect x="454" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="472" y="115" fill="#8E24AA" font-size="11" font-weight="700" letter-spacing="0.6">OUTBOX TABLE</text>
+    <text x="472" y="138" fill="#24102B" font-size="15" font-weight="700">events</text>
+    <text x="472" y="158" fill="#7C5B72" font-size="12">PENDING → PUBLISHED</text>
+    <text x="472" y="173" fill="#7C5B72" font-size="12">DEAD + last error</text>
 
     <!-- 4 Publisher -->
-    <rect x="660" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="678" y="115" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">SCHEDULED WORKER</text>
-    <text x="678" y="138" fill="#0B1533" font-size="15" font-weight="700">OutboxPublisher</text>
-    <text x="678" y="158" fill="#5B6C95" font-size="12">Polls due rows</text>
-    <text x="678" y="173" fill="#5B6C95" font-size="12">Retries with backoff</text>
+    <rect x="660" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="678" y="115" fill="#8E24AA" font-size="11" font-weight="700" letter-spacing="0.6">SCHEDULED WORKER</text>
+    <text x="678" y="138" fill="#24102B" font-size="15" font-weight="700">OutboxPublisher</text>
+    <text x="678" y="158" fill="#7C5B72" font-size="12">Polls due rows</text>
+    <text x="678" y="173" fill="#7C5B72" font-size="12">Retries with backoff</text>
 
     <!-- 5 Kafka -->
-    <rect x="866" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="884" y="115" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">MESSAGE BROKER</text>
-    <text x="884" y="138" fill="#0B1533" font-size="15" font-weight="700">Kafka</text>
-    <text x="884" y="158" fill="#5B6C95" font-size="12">topic: events.v1</text>
-    <text x="884" y="173" fill="#5B6C95" font-size="12">at-least-once delivery</text>
+    <rect x="866" y="88" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="884" y="115" fill="#B01753" font-size="11" font-weight="700" letter-spacing="0.6">MESSAGE BROKER</text>
+    <text x="884" y="138" fill="#24102B" font-size="15" font-weight="700">Kafka</text>
+    <text x="884" y="158" fill="#7C5B72" font-size="12">topic: events.v1</text>
+    <text x="884" y="173" fill="#7C5B72" font-size="12">at-least-once delivery</text>
   </g>
 
   <!-- Arrows top -->
-  <g stroke="#5B6C95" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+  <g stroke="#7C5B72" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
     <line x1="228" y1="136" x2="244" y2="136"/>
     <line x1="434" y1="136" x2="450" y2="136"/>
     <line x1="640" y1="136" x2="656" y2="136"/>
     <line x1="846" y1="136" x2="862" y2="136"/>
   </g>
-  <g fill="#5B6C95" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle">
+  <g fill="#7C5B72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle">
     <text x="237" y="126">HTTP</text>
     <text x="443" y="126">save</text>
     <text x="649" y="126">poll</text>
@@ -71,57 +71,57 @@
 
   <!-- Bottom right: consumer + processed_events -->
   <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-    <rect x="866" y="278" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="884" y="305" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">KAFKA CONSUMER</text>
-    <text x="884" y="328" fill="#0B1533" font-size="15" font-weight="700">EventConsumer</text>
-    <text x="884" y="348" fill="#5B6C95" font-size="12">Saves event_id in</text>
-    <text x="884" y="363" fill="#5B6C95" font-size="12">processed_events (PK)</text>
+    <rect x="866" y="278" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="884" y="305" fill="#7B1FA2" font-size="11" font-weight="700" letter-spacing="0.6">KAFKA CONSUMER</text>
+    <text x="884" y="328" fill="#24102B" font-size="15" font-weight="700">EventConsumer</text>
+    <text x="884" y="348" fill="#7C5B72" font-size="12">Saves event_id in</text>
+    <text x="884" y="363" fill="#7C5B72" font-size="12">processed_events (PK)</text>
 
-    <rect x="640" y="278" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#D4DFF4" stroke-width="1.5"/>
-    <text x="658" y="305" fill="#5B6C95" font-size="11" font-weight="700" letter-spacing="0.6">DEDUPE TABLE</text>
-    <text x="658" y="328" fill="#0B1533" font-size="15" font-weight="700">processed_events</text>
-    <text x="658" y="348" fill="#5B6C95" font-size="12">event_id is the PK</text>
-    <text x="658" y="363" fill="#5B6C95" font-size="12">duplicate → counted + skipped</text>
+    <rect x="640" y="278" width="184" height="96" rx="14" fill="#FFFFFF" stroke="#E8D5DF" stroke-width="1.5"/>
+    <text x="658" y="305" fill="#8E24AA" font-size="11" font-weight="700" letter-spacing="0.6">DEDUPE TABLE</text>
+    <text x="658" y="328" fill="#24102B" font-size="15" font-weight="700">processed_events</text>
+    <text x="658" y="348" fill="#7C5B72" font-size="12">event_id is the PK</text>
+    <text x="658" y="363" fill="#7C5B72" font-size="12">duplicate → counted + skipped</text>
   </g>
-  <g stroke="#5B6C95" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+  <g stroke="#7C5B72" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
     <line x1="958" y1="184" x2="958" y2="274"/>
     <line x1="866" y1="326" x2="829" y2="326"/>
   </g>
-  <g fill="#5B6C95" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">
+  <g fill="#7C5B72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">
     <text x="970" y="232">listen</text>
     <text x="847" y="316" text-anchor="middle">insert</text>
   </g>
 
   <!-- Bottom left: failure path -->
-  <rect x="42" y="248" width="560" height="142" rx="16" fill="#FFF9EC" stroke="#F1D18A" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="42" y="248" width="560" height="142" rx="16" fill="#FFF4EA" stroke="#ECC6AE" stroke-width="1.5" stroke-dasharray="5 4"/>
   <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-    <text x="62" y="274" fill="#8A5A00" font-size="11" font-weight="700" letter-spacing="0.6">WHEN KAFKA PUBLISH FAILS</text>
-    <rect x="62" y="292" width="150" height="72" rx="11" fill="#FFFFFF" stroke="#EBD39B" stroke-width="1.2"/>
-    <text x="76" y="316" fill="#0B1533" font-size="13" font-weight="700">Retry with backoff</text>
-    <text x="76" y="335" fill="#6B572A" font-size="11">1s, 2s, 4s … capped</text>
-    <text x="76" y="351" fill="#6B572A" font-size="11">max 5 attempts</text>
+    <text x="62" y="274" fill="#9A4A24" font-size="11" font-weight="700" letter-spacing="0.6">WHEN KAFKA PUBLISH FAILS</text>
+    <rect x="62" y="292" width="150" height="72" rx="11" fill="#FFFFFF" stroke="#ECCDB9" stroke-width="1.2"/>
+    <text x="76" y="316" fill="#24102B" font-size="13" font-weight="700">Retry with backoff</text>
+    <text x="76" y="335" fill="#6D3B28" font-size="11">1s, 2s, 4s … capped</text>
+    <text x="76" y="351" fill="#6D3B28" font-size="11">max 5 attempts</text>
 
-    <rect x="238" y="292" width="150" height="72" rx="11" fill="#FFFFFF" stroke="#EBD39B" stroke-width="1.2"/>
-    <text x="252" y="316" fill="#0B1533" font-size="13" font-weight="700">DEAD status</text>
-    <text x="252" y="335" fill="#6B572A" font-size="11">Parked with the</text>
-    <text x="252" y="351" fill="#6B572A" font-size="11">last error message</text>
+    <rect x="238" y="292" width="150" height="72" rx="11" fill="#FFFFFF" stroke="#ECCDB9" stroke-width="1.2"/>
+    <text x="252" y="316" fill="#24102B" font-size="13" font-weight="700">DEAD status</text>
+    <text x="252" y="335" fill="#6D3B28" font-size="11">Parked with the</text>
+    <text x="252" y="351" fill="#6D3B28" font-size="11">last error message</text>
 
-    <rect x="414" y="292" width="168" height="72" rx="11" fill="#FFFFFF" stroke="#EBD39B" stroke-width="1.2"/>
-    <text x="428" y="316" fill="#0B1533" font-size="13" font-weight="700">Manual replay</text>
-    <text x="428" y="335" fill="#6B572A" font-size="11">POST /api/events/</text>
-    <text x="428" y="349" fill="#6B572A" font-size="11">{id}/replay → PENDING</text>
+    <rect x="414" y="292" width="168" height="72" rx="11" fill="#FFFFFF" stroke="#ECCDB9" stroke-width="1.2"/>
+    <text x="428" y="316" fill="#24102B" font-size="13" font-weight="700">Manual replay</text>
+    <text x="428" y="335" fill="#6D3B28" font-size="11">POST /api/events/</text>
+    <text x="428" y="349" fill="#6D3B28" font-size="11">{id}/replay → PENDING</text>
   </g>
-  <g stroke="#C77A00" stroke-width="1.6" fill="none" marker-end="url(#arrow-amber)">
+  <g stroke="#B85C38" stroke-width="1.6" fill="none" marker-end="url(#arrow-amber)">
     <line x1="212" y1="328" x2="234" y2="328"/>
     <line x1="388" y1="328" x2="410" y2="328"/>
   </g>
-  <path d="M752 184 V226 H320 V244" fill="none" stroke="#C77A00" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
-  <text x="548" y="218" fill="#8A5A00" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">publisher exception</text>
-  <path d="M498 292 V232 H470 V188" fill="none" stroke="#C77A00" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
-  <text x="300" y="242" fill="#8A5A00" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">replay resets the row to PENDING</text>
+  <path d="M752 184 V226 H320 V244" fill="none" stroke="#B85C38" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+  <text x="548" y="218" fill="#9A4A24" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">publisher exception</text>
+  <path d="M498 292 V232 H470 V188" fill="none" stroke="#B85C38" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+  <text x="300" y="242" fill="#9A4A24" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10">replay resets the row to PENDING</text>
 
   <!-- Side notes -->
-  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#5B6C95">
+  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#7C5B72">
     <text x="640" y="401">Kafka gives at-least-once delivery. The event_id primary key</text>
     <text x="640" y="417">turns duplicate deliveries into a counted no-op.</text>
     <text x="42" y="416">Default profile: H2 in-memory database and single-node Kafka via Docker Compose. No auth layer.</text>

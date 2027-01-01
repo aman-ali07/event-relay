@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EventRelay — idempotent webhook relay for Kafka</title>
   <meta name="description" content="EventRelay is a small Java 17 / Spring Boot 3 service that accepts webhook-style events, stores them in an outbox, delivers them to Kafka, retries failures, and skips duplicates.">
-  <meta name="theme-color" content="#081330">
+  <meta name="theme-color" content="#1D0B24">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="gradient.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -36,15 +37,16 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="hero-grid" aria-hidden="true"></div>
+      <canvas id="ribbon-field" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wrap hero-layout">
         <div class="hero-copy">
           <div class="chips" aria-label="Technology stack">
-            <span class="chip"><i class="dot cobalt"></i>Java 17</span>
-            <span class="chip"><i class="dot cyan"></i>Spring Boot 3.3.5</span>
-            <span class="chip"><i class="dot amber"></i>Apache Kafka</span>
+            <span class="chip"><i class="dot terracotta"></i>Java 17</span>
+            <span class="chip"><i class="dot petal"></i>Spring Boot 3.3.5</span>
+            <span class="chip"><i class="dot violet"></i>Apache Kafka</span>
           </div>
-          <h1>Hand off events without losing or duplicating them.</h1>
+          <h1>Hand off events <span class="hl">without losing or duplicating them.</span></h1>
           <p class="lede">EventRelay is a small Java / Spring Boot service that accepts webhook-style events, stores them safely, and delivers them to Kafka. It retries failed publishes, lets you replay dead ones, and makes sure repeated deliveries are skipped.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#quickstart">Try it locally</a>
@@ -108,10 +110,10 @@
             </div>
           </div>
           <div class="floating-tag tag-retry" aria-hidden="true">
-            <i class="dot amber"></i> retry with backoff
+            <i class="dot clay"></i> retry with backoff
           </div>
           <div class="floating-tag tag-dupe" aria-hidden="true">
-            <i class="dot cyan"></i> duplicate skipped
+            <i class="dot violet"></i> duplicate skipped
           </div>
         </div>
       </div>
@@ -368,6 +370,9 @@ curl http://localhost:8080/actuator/prometheus</code></pre>
         <a href="https://github.com/aman-ali07/event-relay#readme">README</a>
         <a href="https://github.com/aman-ali07">Aman Ali</a>
       </nav>
+    </div>
+    <div class="wrap footer-credit">
+      <span>Bougainvillea Ribbons gradient by <a href="https://21st.dev/community/gradients/bougainvillea-ribbons-36d038d5-9b7d-4c11-ac51-e604c1d1f7d4" target="_blank" rel="noopener noreferrer">@moonshot on 21st.dev</a></span>
     </div>
   </footer>
 
