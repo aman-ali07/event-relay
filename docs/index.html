@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EventRelay — idempotent webhook relay for Kafka</title>
+  <meta name="description" content="EventRelay is a small Java 17 / Spring Boot 3 service that accepts webhook-style events, stores them in an outbox, delivers them to Kafka, retries failures, and skips duplicates.">
+  <meta name="theme-color" content="#081330">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="EventRelay home">
+        <img src="assets/mark.svg" alt="" width="34" height="34">
+        <span>EventRelay</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#what">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#api">API</a>
+      </nav>
+      <a class="header-link" href="https://github.com/aman-ali07/event-relay" aria-label="EventRelay on GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.05.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <div class="chips" aria-label="Technology stack">
+            <span class="chip"><i class="dot cobalt"></i>Java 17</span>
+            <span class="chip"><i class="dot cyan"></i>Spring Boot 3.3.5</span>
+            <span class="chip"><i class="dot amber"></i>Apache Kafka</span>
+          </div>
+          <h1>Hand off events without losing or duplicating them.</h1>
+          <p class="lede">EventRelay is a small Java / Spring Boot service that accepts webhook-style events, stores them safely, and delivers them to Kafka. It retries failed publishes, lets you replay dead ones, and makes sure repeated deliveries are skipped.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart">Try it locally</a>
+            <a class="btn btn-ghost" href="https://github.com/aman-ali07/event-relay">
+              View source
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3.5 2h4a.75.75 0 0 1 0 1.5H4.56l7.22 7.22a.75.75 0 1 1-1.06 1.06L3.5 4.56V6a.75.75 0 0 1-1.5 0V2.75A.75.75 0 0 1 2.75 2h.75Zm0 0"/></svg>
+            </a>
+          </div>
+          <dl class="hero-stats" aria-label="Project facts">
+            <div><dt>Tests</dt><dd>20 passing</dd></div>
+            <div><dt>Kafka tests</dt><dd>4 embedded</dd></div>
+            <div><dt>License</dt><dd>MIT</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-label="Example event path through EventRelay">
+          <div class="console">
+            <div class="console-bar">
+              <span class="console-title"><i class="pulse-dot"></i> events.v1</span>
+              <span class="console-state">relay path</span>
+            </div>
+            <div class="request-card">
+              <div class="request-line">
+                <span class="method">POST</span>
+                <code>/api/events</code>
+              </div>
+              <div class="request-key">
+                <span>Idempotency-Key</span>
+                <b>invoice-42-created</b>
+              </div>
+            </div>
+            <ol class="console-steps">
+              <li>
+                <span class="step-dot"></span>
+                <div>
+                  <b>Accepted once</b>
+                  <small>Saved in <code>events</code> as an outbox row</small>
+                </div>
+                <span class="status ok">201</span>
+              </li>
+              <li>
+                <span class="step-dot"></span>
+                <div>
+                  <b>Published to Kafka</b>
+                  <small>OutboxPublisher marks the row <code>PUBLISHED</code></small>
+                </div>
+                <span class="status ok">sent</span>
+              </li>
+              <li>
+                <span class="step-dot"></span>
+                <div>
+                  <b>Consumed once</b>
+                  <small><code>event_id</code> recorded in <code>processed_events</code></small>
+                </div>
+                <span class="status ok">done</span>
+              </li>
+            </ol>
+            <div class="replay-note">
+              <span class="replay-label">Repeat the same request</span>
+              <span class="replay-result"><code>200</code> · <code>Idempotent-Replayed: true</code></span>
+            </div>
+          </div>
+          <div class="floating-tag tag-retry" aria-hidden="true">
+            <i class="dot amber"></i> retry with backoff
+          </div>
+          <div class="floating-tag tag-dupe" aria-hidden="true">
+            <i class="dot cyan"></i> duplicate skipped
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>What it does, in plain words</h2>
+          <p>Distributed systems fail in ordinary ways: a client retries, a broker is briefly unavailable, or a message arrives twice. EventRelay handles those three cases in one small, readable service.</p>
+        </div>
+
+        <div class="plain-list">
+          <article class="plain-row">
+            <div class="plain-number">01</div>
+            <div class="plain-heading">
+              <h3>A client sends the same request twice</h3>
+              <p class="plain-kicker">Idempotency key</p>
+            </div>
+            <div class="plain-body">
+              <p>The first <code>POST /api/events</code> with a given <code>Idempotency-Key</code> creates the event and returns <code>201</code>. Sending the same key again returns the original event with <code>200</code> and <code>Idempotent-Replayed: true</code> — no second row.</p>
+            </div>
+          </article>
+
+          <article class="plain-row">
+            <div class="plain-number">02</div>
+            <div class="plain-heading">
+              <h3>Kafka is unavailable for a moment</h3>
+              <p class="plain-kicker">Outbox and retries</p>
+            </div>
+            <div class="plain-body">
+              <p>The event sits in the <code>events</code> table as <code>PENDING</code>. A scheduled <code>OutboxPublisher</code> retries it with exponential backoff — 1s, 2s, 4s… up to 5 attempts — then marks it <code>DEAD</code> with the last error.</p>
+            </div>
+          </article>
+
+          <article class="plain-row">
+            <div class="plain-number">03</div>
+            <div class="plain-heading">
+              <h3>Kafka delivers the same message twice</h3>
+              <p class="plain-kicker">Consumer deduplication</p>
+            </div>
+            <div class="plain-body">
+              <p>Kafka delivery is at-least-once. The consumer inserts each <code>event_id</code> into <code>processed_events</code>, where it is the primary key. A second delivery hits that key, is counted, and is skipped.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="how">
+      <div class="wrap">
+        <div class="section-intro split-intro">
+          <div>
+            <h2>How an event moves through it</h2>
+            <p>Five steps from request to processed event. The diagram below shows the same path as the README.</p>
+          </div>
+          <a class="text-link" href="https://github.com/aman-ali07/event-relay#readme">Read the full technical notes</a>
+        </div>
+
+        <ol class="flow">
+          <li class="flow-step">
+            <div class="flow-top"><span class="flow-num">1</span><span class="flow-tag">HTTP</span></div>
+            <h3>Accept</h3>
+            <p><code>POST /api/events</code> validates the body and checks the <code>Idempotency-Key</code>. A new key gets <code>201</code>; a known key gets <code>200</code> with the original event.</p>
+          </li>
+          <li class="flow-step">
+            <div class="flow-top"><span class="flow-num">2</span><span class="flow-tag">Outbox</span></div>
+            <h3>Store</h3>
+            <p>The event row is the outbox row. Its status starts at <code>PENDING</code>, with attempt count and next retry time tracked on the row.</p>
+          </li>
+          <li class="flow-step">
+            <div class="flow-top"><span class="flow-num">3</span><span class="flow-tag">Publisher</span></div>
+            <h3>Publish</h3>
+            <p><code>OutboxPublisher</code> polls due rows and sends them to Kafka topic <code>events.v1</code>. Success marks the row <code>PUBLISHED</code>.</p>
+          </li>
+          <li class="flow-step">
+            <div class="flow-top"><span class="flow-num">4</span><span class="flow-tag">Recovery</span></div>
+            <h3>Retry or replay</h3>
+            <p>Failed sends back off and retry. After 5 attempts the row becomes <code>DEAD</code>; manual replay resets it to <code>PENDING</code>.</p>
+          </li>
+          <li class="flow-step">
+            <div class="flow-top"><span class="flow-num">5</span><span class="flow-tag">Consumer</span></div>
+            <h3>Consume once</h3>
+            <p><code>EventConsumer</code> records the <code>event_id</code> as a primary key in <code>processed_events</code>. Duplicate deliveries are counted and skipped.</p>
+          </li>
+        </ol>
+
+        <div class="diagram-card">
+          <div class="diagram-head">
+            <h3>The whole path at a glance</h3>
+            <span class="diagram-caption">Default profile: H2 in-memory database · single-node Kafka via Docker Compose</span>
+          </div>
+          <img src="assets/architecture.svg" width="1120" height="440" loading="lazy" alt="Architecture diagram: Client posts to the Event API, which saves an outbox row to the events table. OutboxPublisher publishes to Kafka topic events.v1, and EventConsumer records the event id in processed_events. Failed publishes retry with backoff, move to DEAD status, and can be manually replayed.">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="wrap quick-layout">
+        <div class="quick-copy">
+          <h2>Try it in about a minute</h2>
+          <p>You only need Docker. The Compose stack starts Kafka and the service, creates the schema with Flyway, and exposes the API on port 8080.</p>
+          <ol class="quick-steps">
+            <li><strong>Start the stack.</strong> First build takes a few minutes; the app waits for Kafka to be ready.</li>
+            <li><strong>Send one event.</strong> The first request returns <code>201</code>.</li>
+            <li><strong>Send it again.</strong> The same key returns <code>200</code> and <code>Idempotent-Replayed: true</code>.</li>
+          </ol>
+          <div class="quick-links">
+            <a class="text-link" href="https://github.com/aman-ali07/event-relay#readme">Full README</a>
+            <a class="text-link" href="https://github.com/aman-ali07/event-relay/actions">CI runs</a>
+          </div>
+        </div>
+
+        <div class="code-stack">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-title">terminal</span>
+              <button class="copy-btn" type="button" data-copy="code-start" aria-label="Copy start commands">Copy</button>
+            </div>
+            <pre id="code-start"><code><span class="c-dim"># clone and start Kafka + EventRelay</span>
+git clone https://github.com/aman-ali07/event-relay.git
+cd event-relay
+docker compose up --build</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-title">send an event</span>
+              <button class="copy-btn" type="button" data-copy="code-curl" aria-label="Copy curl command">Copy</button>
+            </div>
+            <pre id="code-curl"><code>curl -i -X POST http://localhost:8080/api/events \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: invoice-42-created' \
+  -d '{"type":"invoice.created","payload":{"amount":42,"currency":"INR"}}'</code></pre>
+          </div>
+
+          <div class="code-card code-card-small">
+            <div class="code-head">
+              <span class="code-title">check health and metrics</span>
+              <button class="copy-btn" type="button" data-copy="code-health" aria-label="Copy health commands">Copy</button>
+            </div>
+            <pre id="code-health"><code>curl http://localhost:8080/actuator/health
+curl http://localhost:8080/actuator/prometheus</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="api">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>A small, explicit API</h2>
+          <p>Three event endpoints plus Spring Boot Actuator for health and metrics. Errors use RFC 9457 <code>application/problem+json</code>; validation failures return <code>400</code> with an <code>errors</code> map.</p>
+        </div>
+
+        <div class="api-table-wrap">
+          <table class="api-table">
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">Path</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="verb verb-post">POST</span></td>
+                <td><code>/api/events</code></td>
+                <td>Create an event, or replay the original when the same <code>Idempotency-Key</code> is sent again.</td>
+              </tr>
+              <tr>
+                <td><span class="verb verb-get">GET</span></td>
+                <td><code>/api/events/{id}</code></td>
+                <td>Fetch a stored event with its status, attempts, errors, and timestamps.</td>
+              </tr>
+              <tr>
+                <td><span class="verb verb-post">POST</span></td>
+                <td><code>/api/events/{id}/replay</code></td>
+                <td>Reset a <code>DEAD</code> event to <code>PENDING</code> (<code>202</code>). Any other status returns <code>409</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="verb verb-get">GET</span></td>
+                <td><code>/actuator/health</code></td>
+                <td>Database and Kafka connectivity. Returns <code>503</code> when either is down.</td>
+              </tr>
+              <tr>
+                <td><span class="verb verb-get">GET</span></td>
+                <td><code>/actuator/prometheus</code></td>
+                <td>Counters for accepted, published, failed, dead-lettered, consumed, duplicate, and invalid events.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="scope">
+      <div class="wrap scope-layout">
+        <div class="scope-copy">
+          <h2>Clear about what it is — and isn't</h2>
+          <p>EventRelay is a focused backend exercise in reliability patterns, not production infrastructure. Knowing its boundaries is part of understanding it.</p>
+          <ul class="limit-list">
+            <li><strong>H2 in-memory by default.</strong> Data resets when the service restarts; point the datasource at PostgreSQL to persist.</li>
+            <li><strong>Single-node Kafka.</strong> The Compose file is meant for local demos and tests, not a cluster.</li>
+            <li><strong>No auth layer.</strong> Treat it as an internal component behind your own gateway.</li>
+            <li><strong>Dead-lettering means a <code>DEAD</code> status.</strong> Manual replay resets the row; there is no Kafka dead-letter topic.</li>
+            <li><strong>Invalid Kafka messages are counted, logged, and skipped.</strong> The consumer records event IDs rather than running business side effects.</li>
+          </ul>
+        </div>
+
+        <aside class="stack-card" aria-label="Stack and verification">
+          <h3>Built with, verified how</h3>
+          <div class="stack-groups">
+            <div>
+              <span class="group-label">Application</span>
+              <div class="tag-row">
+                <span>Java 17</span><span>Spring Boot 3.3.5</span><span>Spring Kafka</span><span>Spring Data JPA</span><span>Flyway</span><span>Micrometer</span>
+              </div>
+            </div>
+            <div>
+              <span class="group-label">Storage and broker</span>
+              <div class="tag-row">
+                <span>H2 (default)</span><span>PostgreSQL option</span><span>Apache Kafka</span>
+              </div>
+            </div>
+            <div>
+              <span class="group-label">Testing and delivery</span>
+              <div class="tag-row">
+                <span>JUnit 5</span><span>Embedded Kafka</span><span>Docker</span><span>Compose</span><span>GitHub Actions</span><span>Maven</span>
+              </div>
+            </div>
+          </div>
+          <dl class="verify-list">
+            <div><dt>20</dt><dd>JUnit 5 tests passing</dd></div>
+            <div><dt>4</dt><dd>tests on embedded Kafka</dd></div>
+            <div><dt>3</dt><dd>green CI runs on the repo</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/mark.svg" alt="" width="28" height="28">
+        <div>
+          <strong>EventRelay</strong>
+          <span>Idempotent webhook relay · MIT License</span>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://github.com/aman-ali07/event-relay">GitHub repository</a>
+        <a href="https://github.com/aman-ali07/event-relay#readme">README</a>
+        <a href="https://github.com/aman-ali07">Aman Ali</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copy);
+        if (!target) return;
+        const text = target.innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = 'Copied';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = 'Selected';
+        }
+        setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
