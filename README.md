@@ -94,7 +94,7 @@ mvn -B test
 | `OutboxRetryIntegrationTest` | 2 | failing publisher retries with backoff then dead-letters; dead event replays and publishes |
 | `RetryPolicyTest` | 4 | exponential backoff schedule, cap, exhaustion boundary, invalid config rejection |
 
-Integration tests use `@EmbeddedKafka` (no external broker needed) and H2; Flyway owns the schema.
+The Kafka integration tests (`OutboxKafkaIntegrationTest`, 4 tests) use `@EmbeddedKafka` (no external broker needed); the other integration tests use H2 and, for the retry/replay tests, a mocked publisher. Flyway owns the schema.
 
 The repository was smoke-tested with Docker Compose (`docker compose up --build`): `/actuator/health` reported `UP` for DB and Kafka, `POST /api/events` returned `201` then `200` with `Idempotent-Replayed: true` for the same key, a second event reached `PUBLISHED` and incremented `relay_events_published_total`/`relay_events_consumed_total`, and `/actuator/prometheus` exposed the counters.
 
